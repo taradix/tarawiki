@@ -1,3 +1,18 @@
-name: tarawiki
-include:
-  - path: ./taracert/compose.dev.yml
+# Development overrides on top of compose.test.yml: builds the images from
+# source. CI builds with it too.
+name: tarawiki-test
+
+services:
+  mediawiki:
+    build: mediawiki
+
+  # The exporter's Dockerfile is in its own repository, the submodule, so
+  # the label that links the ghcr package to this one is added here.
+  mediawiki-exporter:
+    build:
+      context: mediawiki_exporter
+      labels:
+        org.opencontainers.image.source: https://github.com/taradix/tarawiki
+
+  mediawiki-init:
+    build: mediawiki

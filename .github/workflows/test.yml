@@ -7,16 +7,32 @@ on:
     types: [opened, synchronize, reopened]
 
 jobs:
+  # make check also validates the nginx config, with the image compose.yml
+  # pins, which needs taracert for compose.yml's include.
   check:
     runs-on: ubuntu-latest
     steps:
       - name: Check out
         uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - name: Set up Node environment
         uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version-file: .nvmrc
 
       - name: Run check target
         run: make check
+
+  images:
+    permissions:
+      contents: read
+      packages: write
+    uses: taradix/.github/.github/workflows/build-images.yml@8a737c0ea39f51253de49d7216947592f1ce1cd9 # v2
+
+  server-deploy:
+    if: github.event_name == 'push'
+    needs: [check, images]
+    uses: ./.github/workflows/server-deploy.yml
+    secrets: inherit
