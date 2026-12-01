@@ -13,7 +13,7 @@ services:
     restart: always
 
   mediawiki:
-    build: mediawiki
+    image: ghcr.io/taradix/tarawiki-mediawiki:${IMAGE_TAG:-dev}
     depends_on:
       mediawiki-init:
         condition: service_completed_successfully
@@ -40,7 +40,7 @@ services:
       retries: 3
 
   mediawiki-exporter:
-    build: mediawiki_exporter
+    image: ghcr.io/taradix/tarawiki-mediawiki-exporter:${IMAGE_TAG:-dev}
     depends_on:
       nginx:
         condition: service_started
@@ -53,7 +53,7 @@ services:
     restart: always
 
   mediawiki-init:
-    build: mediawiki
+    image: ghcr.io/taradix/tarawiki-mediawiki:${IMAGE_TAG:-dev}
     depends_on:
       mysql:
         condition: service_healthy
