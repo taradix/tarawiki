@@ -154,7 +154,7 @@ services:
         aliases:
           - tarawiki-nginx-exporter
     command:
-      - '-nginx.scrape-uri=http://tarawiki-nginx/nginx_status'
+      - '-nginx.scrape-uri=http://tarawiki-nginx:8080/nginx_status'
     restart: always
 
   prometheus:
