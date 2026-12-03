@@ -50,7 +50,7 @@ services:
       nginx:
         condition: service_started
     environment:
-      - MEDIAWIKI_API_URL=https://wiki.taram.ca/api.php
+      - MEDIAWIKI_API_URL=http://tarawiki-nginx:8080/api.php
     networks:
       default:
         aliases:
