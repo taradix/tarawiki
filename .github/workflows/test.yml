@@ -29,10 +29,25 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/build-images.yml@d65ea053b827247c3088e166f2c7e76591da1d68 # v2
+    uses: taradix/.github/.github/workflows/build-images.yml@e40f48da6b93211dd29fd5084d6fa018fae4d409 # v2
+    with:
+      tag: ${{ github.sha }}-candidate
+
+  # After the tests, pass or fail: gives the candidates the commit SHA when
+  # they passed on main, and removes the -candidate tags either way.
+  promote:
+    if: always()
+    needs: [images, check]
+    permissions:
+      contents: read
+      packages: write
+    uses: taradix/.github/.github/workflows/promote-images.yml@e40f48da6b93211dd29fd5084d6fa018fae4d409 # v2
+    with:
+      from: ${{ needs.images.outputs.tag }}
+      promote: ${{ github.event_name == 'push' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
 
   server-deploy:
     if: github.event_name == 'push'
-    needs: [check, images]
+    needs: [check, promote]
     uses: ./.github/workflows/server-deploy.yml
     secrets: inherit
