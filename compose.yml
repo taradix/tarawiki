@@ -1,4 +1,8 @@
-name: tarawiki
+# Safe anywhere: development and tests use this file alone, building the
+# images from source. Production adds its overrides with COMPOSE_FILE in
+# its .env.
+name: tarawiki-dev
+
 include:
   - path: ./taracert/compose.yml
 services:
@@ -14,6 +18,7 @@ services:
 
   mediawiki:
     image: ghcr.io/taradix/tarawiki-mediawiki:${IMAGE_TAG:-dev}
+    build: mediawiki
     depends_on:
       mediawiki-init:
         condition: service_completed_successfully
@@ -45,7 +50,7 @@ services:
       nginx:
         condition: service_started
     environment:
-      - MEDIAWIKI_API_URL=https://wiki.taram.ca/api.php
+      - MEDIAWIKI_API_URL=http://tarawiki-nginx:8080/api.php
     networks:
       default:
         aliases:
@@ -54,6 +59,7 @@ services:
 
   mediawiki-init:
     image: ghcr.io/taradix/tarawiki-mediawiki:${IMAGE_TAG:-dev}
+    build: mediawiki
     depends_on:
       mysql:
         condition: service_healthy
@@ -139,7 +145,6 @@ services:
       - '${HTTPS_BIND:-}:${HTTPS_PORT:-443}:443'
     networks:
       default:
-        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
         aliases:
           - tarawiki-nginx
     restart: always
@@ -177,12 +182,6 @@ services:
 networks:
   default:
     driver: bridge
-    driver_opts:
-      com.docker.network.bridge.name: br-tarawiki
-    ipam:
-      driver: default
-      config:
-        - subnet: ${IPV4_NETWORK:-172.22.1}.0/24
 
 volumes:
   mediawiki-config:
