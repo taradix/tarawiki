@@ -136,7 +136,6 @@ services:
       mediawiki:
         condition: service_healthy
     volumes:
-      - certbot-www:/web:ro
       - certbot-certs:/etc/letsencrypt:ro
       - ./mediawiki/assets:/var/www/html/assets:ro
       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
