@@ -1,6 +1,13 @@
 ENV := .env
+SUBDIRS := backend
+TARGETS := setup check test coverage
 
 -include $(ENV)
+
+.PHONY: $(TARGETS) $(SUBDIRS)
+$(TARGETS): $(SUBDIRS)
+$(SUBDIRS):
+	@$(MAKE) -C $@ $(MAKECMDGOALS)
 
 NODE_MODULES := node_modules
 TOUCH := node -e "import fs from 'fs'; const f=process.argv[1]; try{fs.utimesSync(f,new Date(),new Date())}catch{fs.closeSync(fs.openSync(f,'w'))}"
