@@ -1,5 +1,7 @@
 """Integration tests for the nginx service."""
 
+import socket
+import ssl
 from http.client import HTTPConnection
 
 
@@ -30,3 +32,16 @@ def test_nginx_status(nginx_service):
 
     assert response.status == 200
     assert b"Active connections" in response.read()
+
+
+def test_nginx_accepts_the_proxy_protocol(nginx_service, env_vars):
+    """The nginx service should serve the wiki on 8443 after a PROXY protocol header."""
+    context = ssl._create_unverified_context()  # noqa: S323
+    with socket.create_connection((nginx_service.ip, 8443), timeout=5) as sock:
+        sock.sendall(b"PROXY TCP4 203.0.113.7 192.0.2.1 12345 443\r\n")
+        with context.wrap_socket(sock) as tls:
+            host = env_vars["SERVER_HOSTNAME"]
+            tls.sendall(f"GET /index.php?title=Main_Page HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n".encode())
+            status_line = tls.recv(1024).split(b"\r\n", 1)[0]
+
+    assert status_line == b"HTTP/1.1 200 OK"

@@ -24,9 +24,6 @@ def env_vars():
         "DBROOT": "test",
         "MW_ADMIN_PASS": "testtesttest",
         "MW_ADMIN_EMAIL": "admin@test.local",
-        # Unusual host ports, so the tests don't need 80 and 443.
-        "HTTP_PORT": "18080",
-        "HTTPS_PORT": "18443",
     }
 
 
