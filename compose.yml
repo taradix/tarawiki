@@ -16,14 +16,53 @@ services:
           - tarawiki-blackbox-exporter
     restart: always
 
+  database:
+    image: postgres:19-alpine
+    volumes:
+      - database-data:/var/lib/postgresql
+    secrets:
+      - dbpass
+    environment:
+      POSTGRES_DB: ${DBNAME}
+      POSTGRES_USER: ${DBUSER}
+      POSTGRES_PASSWORD_FILE: /run/secrets/dbpass
+    networks:
+      default:
+        aliases:
+          - tarawiki-database
+    restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready --dbname ${DBNAME} --username ${DBUSER}" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  database-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1
+    depends_on:
+      database:
+        condition: service_healthy
+    secrets:
+      - dbpass
+    environment:
+      DATA_SOURCE_URI: tarawiki-database:5432/${DBNAME}?sslmode=disable
+      DATA_SOURCE_USER: ${DBUSER}
+      DATA_SOURCE_PASS_FILE: /run/secrets/dbpass
+    networks:
+      default:
+        aliases:
+          - tarawiki-database-exporter
+    restart: always
+
   mediawiki:
     image: ghcr.io/taradix/tarawiki-mediawiki:${IMAGE_TAG:-dev}
     build: mediawiki
     depends_on:
+      database:
+        condition: service_healthy
       mediawiki-init:
         condition: service_completed_successfully
-      mysql:
-        condition: service_healthy
     volumes:
       - mediawiki-config:/config:ro
       - mediawiki-images:/var/www/html/images
@@ -61,7 +100,7 @@ services:
     image: ghcr.io/taradix/tarawiki-mediawiki:${IMAGE_TAG:-dev}
     build: mediawiki
     depends_on:
-      mysql:
+      database:
         condition: service_healthy
     volumes:
       - mediawiki-config:/config
@@ -71,8 +110,8 @@ services:
       - mw_admin_pass
     environment:
       MW_CONFIG_DIR: /config
-      MW_DB_TYPE: mysql
-      MW_DB_HOST: mysql
+      MW_DB_TYPE: postgres
+      MW_DB_HOST: tarawiki-database
       MW_DB_USER: ${DBUSER}
       MW_DB_PASS_FILE: /run/secrets/dbpass
       MW_DB_NAME: ${DBNAME}
@@ -85,48 +124,6 @@ services:
     command: /init.sh
     entrypoint: [ "sh", "-ec" ]
     restart: "no"
-
-  mysql:
-    image: mariadb:13.1
-    volumes:
-      - ./mysql/conf.d/:/etc/mysql/conf.d/:ro,Z
-      - mysql-vol-1:/var/lib/mysql/
-      - mysql-socket-vol-1:/run/mysqld/
-    secrets:
-      - dbpass
-    environment:
-      - MYSQL_ROOT_PASSWORD=${DBROOT}
-      - MYSQL_DATABASE=${DBNAME}
-      - MYSQL_USER=${DBUSER}
-      - MYSQL_PASSWORD_FILE=/run/secrets/dbpass
-      - MYSQL_INITDB_SKIP_TZINFO=1
-    networks:
-      default:
-        aliases:
-          - tarawiki-mysql
-    restart: always
-    healthcheck:
-      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
-      start_period: 10s
-      interval: 10s
-      timeout: 5s
-      retries: 3
-    user: mysql
-    stop_grace_period: 45s
-
-  mysqld-exporter:
-    image: prom/mysqld-exporter:v0.21.0
-    depends_on:
-      mysql:
-        condition: service_healthy
-    networks:
-      default:
-        aliases:
-          - tarawiki-mysqld-exporter
-    command:
-      - '--mysqld.username=root:${DBROOT}'
-      - '--mysqld.address=mysql:3306'
-    restart: always
 
   nginx:
     image: nginx:1.31.10-alpine
@@ -183,10 +180,9 @@ networks:
     driver: bridge
 
 volumes:
+  database-data:
   mediawiki-config:
   mediawiki-images:
-  mysql-vol-1:
-  mysql-socket-vol-1:
   prometheus-data:
 
 secrets:

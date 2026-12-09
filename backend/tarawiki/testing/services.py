@@ -13,7 +13,7 @@ from pytest_xdocker.compose import ComposeServer, PullPolicy
 def env_vars():
     """Environment variables for the services.
 
-    Static because they are persisted in volumes, e.g. mysql-vol-1.
+    Static because they are persisted in volumes, e.g. database-data.
     """
     return {
         "SERVER_HOSTNAME": "test.local",
@@ -21,7 +21,6 @@ def env_vars():
         "DBNAME": "test",
         "DBUSER": "test",
         "DBPASS": "test",
-        "DBROOT": "test",
         "MW_ADMIN_PASS": "testtesttest",
         "MW_ADMIN_EMAIL": "admin@test.local",
     }
@@ -53,6 +52,22 @@ def compose_server(env_file, process, request):
         pull=PullPolicy.MISSING if image_tag else None,
         process=process,
     )
+
+
+@pytest.fixture(scope="session")
+def database_service(compose_server):
+    """Database service fixture."""
+    server = compose_server("database system is ready to accept connections")
+    with server.run("database") as service:
+        yield service
+
+
+@pytest.fixture(scope="session")
+def database_exporter_service(compose_server):
+    """Database-exporter service fixture."""
+    server = compose_server("Listening on")
+    with server.run("database-exporter") as service:
+        yield service
 
 
 @pytest.fixture(scope="session")
