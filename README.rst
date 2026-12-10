@@ -1,9 +1,26 @@
 TaraWiki
 ========
 
-.. image:: https://github.com/taradix/tarawiki/workflows/test/badge.svg
-       :target: https://github.com/taradix/tarawiki/actions
-.. image:: https://github.com/taradix/tarawiki/workflows/deploy/badge.svg
-       :target: https://wiki.taram.ca
+.. image:: https://github.com/taradix/tarawiki/actions/workflows/test.yml/badge.svg
+   :target: https://github.com/taradix/tarawiki/actions/workflows/test.yml
+   :alt: Test
 
-Wiki de la communauté de Notre-Dame-du-Laus.
+Community wiki.
+
+Setup
+-----
+
+Copy ``.env.example`` to ``.env`` and fill in the values:
+
+.. code-block:: text
+
+    cp .env.example .env
+
+Issue the first certificate, as described in `taracert
+<https://github.com/taradix/taracert#first-certificate>`_.
+
+Deploy:
+
+.. code-block:: text
+
+    make deploy
