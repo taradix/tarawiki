@@ -68,11 +68,8 @@ services:
       - mediawiki-images:/var/www/html/images
       - ./mediawiki/LocalSettings.d:/var/www/html/LocalSettings.d:ro,Z
       - ./mediawiki/extensions/VisualEditor:/var/www/html/extensions/VisualEditor:ro,Z
-    secrets:
-      - wiki_client_secret
     environment:
       MW_CONFIG_DIR: /config
-      OIDC_ISSUER: ${OIDC_ISSUER}
     networks:
       default:
         aliases:
@@ -113,10 +110,8 @@ services:
     secrets:
       - dbpass
       - mw_admin_pass
-      - wiki_client_secret
     environment:
       MW_CONFIG_DIR: /config
-      OIDC_ISSUER: ${OIDC_ISSUER}
       MW_DB_TYPE: postgres
       MW_DB_HOST: tarawiki-database
       MW_DB_USER: ${DBUSER}
@@ -197,5 +192,3 @@ secrets:
     environment: DBPASS
   mw_admin_pass:
     environment: MW_ADMIN_PASS
-  wiki_client_secret:
-    environment: WIKI_CLIENT_SECRET

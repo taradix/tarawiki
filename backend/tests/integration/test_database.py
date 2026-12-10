@@ -35,12 +35,6 @@ def test_database_mediawiki_tables(env_vars, database_service, nginx_service):
     assert "page" in result.split()
 
 
-def test_database_openidconnect_table(env_vars, database_service, nginx_service):
-    """The OpenIDConnect table should exist after mediawiki-init updates the schema."""
-    result = run_psql(env_vars, database_service, "SELECT tablename FROM pg_tables;", env_vars["DBPASS"])
-    assert "openid_connect" in result.split()
-
-
 def test_database_rejects_bad_credentials(env_vars, database_service):
     """The database service should reject connections with the wrong password."""
     with pytest.raises(CalledProcessError):
