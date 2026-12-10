@@ -42,3 +42,7 @@ if ( is_dir( $wgConfigDir ) ) {
 # END managed includes
 PHP
 fi
+
+# Creates the tables of new extensions, e.g. OpenIDConnect's, and of upgrades.
+cp "$LS" "$MW_PATH/LocalSettings.php"
+php "$RUN" update --quick

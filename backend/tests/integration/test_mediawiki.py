@@ -23,3 +23,14 @@ def test_mediawiki_api_internal(nginx_service):
 
     assert response.status == 200
     assert "pages" in json.loads(response.read())["query"]["statistics"]
+
+
+def test_mediawiki_login_offers_keycloak(nginx_client, env_vars):
+    """The login page should offer the sign-in through Keycloak beside the local one."""
+    nginx_client.request("GET", "/index.php?title=Special:UserLogin", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    response = nginx_client.getresponse()
+
+    assert response.status == 200
+    body = response.read().decode()
+    assert "pluggableauthlogin" in body.lower()
+    assert 'name="wpPassword"' in body

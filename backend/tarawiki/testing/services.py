@@ -23,6 +23,8 @@ def env_vars():
         "DBPASS": "test",
         "MW_ADMIN_PASS": "testtesttest",
         "MW_ADMIN_EMAIL": "admin@test.local",
+        "OIDC_ISSUER": "https://id.test.local/auth/realms/taram",
+        "WIKI_CLIENT_SECRET": "test",
     }
 
 
