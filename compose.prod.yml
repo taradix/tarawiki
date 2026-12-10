@@ -1,3 +1,8 @@
+# Production overrides of compose.yml: the project, its fixed network and
+# sign-in through taramid. The server's .env enables them for every docker
+# compose command, make deploy included:
+#
+#   COMPOSE_FILE=compose.yml:compose.prod.yml
 
 # mediawiki-init needs them too, for update to create OpenIDConnect's table.
 x-oidc: &oidc
@@ -7,11 +12,7 @@ x-oidc: &oidc
   OIDC_CLIENT_SECRET: ${WIKI_CLIENT_SECRET}
   # taramid verifies emails and disallows registration.
   OIDC_MIGRATE_USERS_BY_EMAIL: "true"
-# Production overrides of compose.yml: the project, its fixed network and
-# sign-in through taramid. The server's .env enables them for every docker
-# compose command, make deploy included:
-#
-#   COMPOSE_FILE=compose.yml:compose.prod.yml
+
 name: tarawiki
 
 services:
