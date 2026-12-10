@@ -5,7 +5,7 @@ TaraWiki
    :target: https://github.com/taradix/tarawiki/actions/workflows/test.yml
    :alt: Test
 
-Community wiki.
+Community wiki with visual editing.
 
 Setup
 -----
