@@ -18,6 +18,7 @@ def env_vars():
     return {
         "SERVER_HOSTNAME": "test.local",
         "CERT_SELF_SIGNED": "1",
+        "CERT_RELOAD_INTERVAL": "1",
         "DBNAME": "test",
         "DBUSER": "test",
         "DBPASS": "test",
@@ -67,6 +68,14 @@ def database_exporter_service(compose_server):
     """Database-exporter service fixture."""
     server = compose_server("Listening on")
     with server.run("database-exporter") as service:
+        yield service
+
+
+@pytest.fixture(scope="session")
+def certbot_service(compose_server):
+    """Certbot service fixture, with a self-signed dev cert."""
+    server = compose_server("Ready")
+    with server.run("certbot") as service:
         yield service
 
 
