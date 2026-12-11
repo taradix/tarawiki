@@ -45,3 +45,33 @@ def test_nginx_accepts_the_proxy_protocol(nginx_service, env_vars):
             status_line = tls.recv(1024).split(b"\r\n", 1)[0]
 
     assert status_line == b"HTTP/1.1 200 OK"
+
+
+def test_nginx_sets_hsts_with_preload(nginx_client, env_vars):
+    """The nginx service should send a preload-eligible HSTS header."""
+    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    response = nginx_client.getresponse()
+    response.read()
+
+    assert (
+        response.headers["strict-transport-security"]
+        == "max-age=31536000; includeSubDomains; preload"
+    )
+
+
+def test_nginx_sets_csp_subset(nginx_client, env_vars):
+    """The nginx service should send the non-breaking CSP subset."""
+    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    response = nginx_client.getresponse()
+    response.read()
+
+    assert "frame-ancestors 'self'" in response.headers["content-security-policy"]
+
+
+def test_nginx_omits_deprecated_xss_protection(nginx_client, env_vars):
+    """The nginx service should not send the deprecated X-XSS-Protection header."""
+    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    response = nginx_client.getresponse()
+    response.read()
+
+    assert response.headers["x-xss-protection"] is None
