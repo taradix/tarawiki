@@ -10,8 +10,11 @@ if ( getenv( 'OIDC_SERVER_URL' ) ) {
   # email_verified: only for providers that verify emails.
   $wgOpenIDConnect_MigrateUsersByEmail = filter_var(
     getenv( 'OIDC_MIGRATE_USERS_BY_EMAIL' ), FILTER_VALIDATE_BOOLEAN );
-  $wgPluggableAuth_Config[ getenv( 'OIDC_NAME' ) ?: 'OpenID Connect' ] = [
+  $wgMessagesDirs['Tarawiki'] = __DIR__ . '/i18n';
+  $oidcName = getenv( 'OIDC_NAME' ) ?: 'OpenID Connect';
+  $wgPluggableAuth_Config[ $oidcName ] = [
     'plugin' => 'OpenIDConnect',
+    'buttonLabelMessage' => new Wikimedia\Message\MessageValue( 'tarawiki-oidc-login', [ $oidcName ] ),
     'data' => [
       'providerURL' => getenv( 'OIDC_SERVER_URL' ),
       'clientID' => getenv( 'OIDC_CLIENT_ID' ),
