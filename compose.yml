@@ -105,6 +105,7 @@ services:
     volumes:
       - mediawiki-config:/config
       - ./mediawiki/init.sh:/init.sh:ro,Z
+      - ./mediawiki/LocalSettings.d:/var/www/html/LocalSettings.d:ro,Z
     secrets:
       - dbpass
       - mw_admin_pass

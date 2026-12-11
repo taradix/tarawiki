@@ -23,3 +23,14 @@ def test_mediawiki_api_internal(nginx_service):
 
     assert response.status == 200
     assert "pages" in json.loads(response.read())["query"]["statistics"]
+
+
+def test_mediawiki_login_is_local_without_provider(nginx_client, env_vars):
+    """Without OIDC_SERVER_URL, the login page should offer only the local sign-in."""
+    nginx_client.request("GET", "/index.php?title=Special:UserLogin", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    response = nginx_client.getresponse()
+
+    assert response.status == 200
+    body = response.read().decode()
+    assert "pluggableauthlogin" not in body.lower()
+    assert 'name="wpPassword"' in body
