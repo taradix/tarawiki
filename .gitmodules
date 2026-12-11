@@ -4,4 +4,4 @@
 	branch = REL1_44
 [submodule "taracert"]
 	path = taracert
-	url = git@github.com:taradix/taracert.git
+	url = https://github.com/taradix/taracert.git
