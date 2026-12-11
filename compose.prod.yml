@@ -10,7 +10,6 @@ x-oidc: &oidc
   OIDC_SERVER_URL: https://id.taram.ca/auth/realms/taram
   OIDC_CLIENT_ID: wiki
   OIDC_CLIENT_SECRET: ${WIKI_CLIENT_SECRET}
-  # taramid verifies emails and disallows registration.
   OIDC_MIGRATE_USERS_BY_EMAIL: "true"
 
 name: tarawiki
