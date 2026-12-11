@@ -1,6 +1,7 @@
 <?php
-# OpenID Connect sign-in, only for installations that provide a provider. The
-# local login stays, e.g. for the admin.
+# OpenID Connect sign-in, only for installations that provide a provider. As
+# in taralists, logging in goes straight to the provider; local accounts, e.g.
+# the admin, log in at Special:UserLogin?local=1.
 if ( getenv( 'OIDC_SERVER_URL' ) ) {
   wfLoadExtensions( [ 'PluggableAuth', 'OpenIDConnect' ] );
   $wgPluggableAuth_EnableLocalLogin = true;
@@ -18,4 +19,26 @@ if ( getenv( 'OIDC_SERVER_URL' ) ) {
       'codeChallengeMethod' => 'S256',
     ],
   ];
+
+  $wgHooks['AuthChangeFormFields'][] = static function ( $requests, $fieldInfo, &$formDescriptor, $action ) {
+    if ( $action === 'login' && !RequestContext::getMain()->getRequest()->getCheck( 'local' ) ) {
+      $formDescriptor = array_filter( $formDescriptor,
+        static fn ( $name ) => str_starts_with( $name, 'pluggableauthlogin' ), ARRAY_FILTER_USE_KEY );
+    }
+  };
+  # Keeps local=1 when the login form submits to itself.
+  $wgHooks['AuthPreserveQueryParams'][] = static function ( &$params, $options ) {
+    $params['local'] = RequestContext::getMain()->getRequest()->getVal( 'local' );
+  };
+  # Submits the provider's button, unless the provider just sent back an error.
+  $wgHooks['BeforePageDisplay'][] = static function ( $out, $skin ) {
+    $request = $out->getRequest();
+    if ( $out->getTitle()->isSpecial( 'Userlogin' ) && !$request->wasPosted() &&
+      !$request->getCheck( 'local' ) && !$request->getCheck( 'error' ) ) {
+      $out->addInlineScript( "document.addEventListener( 'DOMContentLoaded', () => {
+        const button = document.getElementById( 'mw-input-pluggableauthlogin0' );
+        button?.form.requestSubmit( button );
+      } );" );
+    }
+  };
 }
