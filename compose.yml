@@ -16,6 +16,47 @@ services:
           - tarawiki-blackbox-exporter
     restart: always
 
+  borgmatic:
+    environment:
+      CRON: 0 ${BORGMATIC_HOUR:-1} * * *
+      CRON_COMMAND: borgmatic-start repo-create --encryption repokey-blake2 --make-parent-dirs 2>&1; borgmatic-start --stats -v 0 2>&1
+    entrypoint: [ /init ]
+    restart: always
+    extends: borgmatic-init
+
+  borgmatic-init:
+    image: ghcr.io/taradix/tarawiki-borgmatic:${IMAGE_TAG:-dev}
+    build: borgmatic
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./borgmatic:/etc/borgmatic:ro
+      - mediawiki-config:/backup/mediawiki-config:ro
+      - mediawiki-images:/backup/mediawiki-images:ro
+      - borgmatic-repository:/repository
+      - borgmatic-borg-config:/root/.config/borg
+      - borgmatic-borg-cache:/root/.cache/borg
+      - borgmatic-state:/root/.local/state/borgmatic
+    secrets:
+      - dbpass
+    environment:
+      BORG_PASSPHRASE: ${BORG_PASSPHRASE}
+      DBNAME: ${DBNAME}
+      DBUSER: ${DBUSER}
+      TZ: ${TZ:-UTC}
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        if [ -z "$$BORG_PASSPHRASE" ]; then
+          echo "BORG_PASSPHRASE is empty, so no repository is created" >&2
+          exit 1
+        fi
+        borgmatic --config /etc/borgmatic/config.yaml repo-create --encryption repokey-blake2
+        borgmatic --config /etc/borgmatic/config.yaml create
+    restart: "no"
+
   database:
     image: postgres:19-alpine
     volumes:
@@ -100,6 +141,8 @@ services:
     image: ghcr.io/taradix/tarawiki-mediawiki:${IMAGE_TAG:-dev}
     build: mediawiki
     depends_on:
+      borgmatic-init:
+        condition: service_completed_successfully
       database:
         condition: service_healthy
     volumes:
@@ -184,6 +227,10 @@ networks:
     driver: bridge
 
 volumes:
+  borgmatic-borg-cache:
+  borgmatic-borg-config:
+  borgmatic-repository:
+  borgmatic-state:
   database-data:
   mediawiki-config:
   mediawiki-images:
