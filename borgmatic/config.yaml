@@ -1,0 +1,33 @@
+# MediaWiki's uploads and LocalSettings.php, with its secret key. Thumbnails
+# can be rebuilt, and tmp and lockdir hold nothing to keep.
+source_directories:
+  - /backup/mediawiki-config
+  - /backup/mediawiki-images
+
+exclude_patterns:
+  - /backup/mediawiki-images/thumb
+  - /backup/mediawiki-images/tmp
+  - /backup/mediawiki-images/lockdir
+
+repositories:
+  - path: /repository
+    label: volume
+
+# As the Postgres server's superuser, so restore can recreate the objects of
+# every owner.
+postgresql_databases:
+  - name: ${DBNAME}
+    hostname: tarawiki-database
+    username: ${DBUSER}
+    password: "{credential file /run/secrets/dbpass}"
+
+archive_name_format: "{now:%Y-%m-%dT%H:%M:%S.%f}"
+keep_daily: 7
+keep_weekly: 4
+keep_monthly: 6
+
+checks:
+  - name: repository
+    frequency: 1 month
+  - name: archives
+    frequency: 1 month
