@@ -51,9 +51,3 @@ To restore, stop MediaWiki, restore the database, the uploads and
         --entrypoint borgmatic borgmatic \
         extract --archive latest --path backup --destination /
     docker compose start mediawiki nginx
-
-
-Contributing
-------------
-
-See `how to contribute <https://github.com/taradix/.github/blob/main/docs/CONTRIBUTING.md>`_.
