@@ -4,7 +4,7 @@ ADD --keep-git-dir=false https://github.com/wikimedia/mediawiki-extensions-Plugg
 ADD --keep-git-dir=false https://github.com/wikimedia/mediawiki-extensions-OpenIDConnect.git#REL1_47 /extensions/OpenIDConnect
 RUN composer install --no-dev --no-plugins --working-dir=/extensions/OpenIDConnect
 
-FROM mediawiki:1.47.0-fpm-alpine
+FROM mediawiki:1.47.1-fpm-alpine
 # Links the ghcr package to the repository.
 LABEL org.opencontainers.image.source=https://github.com/taradix/tarawiki
 
