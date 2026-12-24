@@ -1,9 +1,5 @@
-# Production overrides of compose.yml: the project, its fixed network,
-# sign-in through taramid and borgmatic's tararchive repositories. The
-# server's .env enables them for every docker compose command, make deploy
-# included:
-#
-#   COMPOSE_FILE=compose.yml:compose.prod.yml
+# Production overrides of compose.yml: the project, its fixed network, sign-in
+# through taramid and borgmatic's tararchive repositories.
 
 # mediawiki-init needs them too, for update to create OpenIDConnect's table.
 x-oidc: &oidc
