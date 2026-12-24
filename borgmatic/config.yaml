@@ -1,3 +1,5 @@
+<<: !include /etc/taradix/borgmatic/defaults.yaml
+
 # MediaWiki's uploads and LocalSettings.php, with its secret key. Thumbnails
 # can be rebuilt, and tmp and lockdir hold nothing to keep.
 source_directories:
@@ -20,18 +22,3 @@ postgresql_databases:
     hostname: tarawiki-database
     username: ${DBUSER}
     password: "{credential file /run/secrets/dbpass}"
-
-# Rides out a restart of the borg-server, as when its host deploys, waiting 30s, 60s, then 90s.
-retries: 3
-retry_wait: 30
-
-archive_name_format: "{now:%Y-%m-%dT%H:%M:%S.%f}"
-keep_daily: 7
-keep_weekly: 4
-keep_monthly: 6
-
-checks:
-  - name: repository
-    frequency: 1 month
-  - name: archives
-    frequency: 1 month
