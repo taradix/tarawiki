@@ -125,7 +125,7 @@ services:
       retries: 3
 
   mediawiki-exporter:
-    image: ghcr.io/taradix/mediawiki_exporter:latest@sha256:91ba0be7d2e7b1fa1f344519975fa3a7c98943d46728ab7f5f579dbadc0c5abe
+    image: ghcr.io/taradix/mediawiki_exporter:latest@sha256:7adcc14c9fe3924e6d8db30a2d0d9b2a3b98bbd07670bdcb29e9be5e8d174475
     depends_on:
       nginx:
         condition: service_started
