@@ -2,7 +2,7 @@ global:
   scrape_interval: 1m
   evaluation_interval: 1m
   external_labels:
-    cluster: 'wiki'
+    cluster: 'tarawiki'
     replica: '1'
 
 scrape_configs:
