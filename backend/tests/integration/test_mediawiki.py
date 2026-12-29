@@ -6,9 +6,9 @@ from http.client import HTTPConnection
 STATISTICS = "/api.php?action=query&meta=siteinfo&siprop=statistics&format=json"
 
 
-def test_mediawiki_api(nginx_client, env_vars):
+def test_mediawiki_api(nginx_client, compose_env):
     """The MediaWiki API should report the site statistics."""
-    nginx_client.request("GET", STATISTICS, headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", STATISTICS, headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
 
     assert response.status == 200
@@ -25,9 +25,9 @@ def test_mediawiki_api_internal(nginx_service):
     assert "pages" in json.loads(response.read())["query"]["statistics"]
 
 
-def test_mediawiki_login_is_local_without_provider(nginx_client, env_vars):
+def test_mediawiki_login_is_local_without_provider(nginx_client, compose_env):
     """Without OIDC_SERVER_URL, the login page should offer only the local sign-in."""
-    nginx_client.request("GET", "/index.php?title=Special:UserLogin", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", "/index.php?title=Special:UserLogin", headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
 
     assert response.status == 200

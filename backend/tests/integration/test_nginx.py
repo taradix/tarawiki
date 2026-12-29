@@ -19,9 +19,9 @@ def test_nginx_redirects_http_to_https(nginx_service):
     assert response.headers["location"] == f"https://{nginx_service.ip}/"
 
 
-def test_nginx_serves_the_wiki(nginx_client, env_vars):
+def test_nginx_serves_the_wiki(nginx_client, compose_env):
     """The nginx service should serve the wiki's main page from mediawiki."""
-    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
 
     assert response.status == 200
@@ -38,22 +38,22 @@ def test_nginx_status(nginx_service):
     assert b"Active connections" in response.read()
 
 
-def test_nginx_accepts_the_proxy_protocol(nginx_service, env_vars):
+def test_nginx_accepts_the_proxy_protocol(nginx_service, compose_env):
     """The nginx service should serve the wiki on 8443 after a PROXY protocol header."""
     context = ssl._create_unverified_context()  # noqa: S323
     with socket.create_connection((nginx_service.ip, 8443), timeout=5) as sock:
         sock.sendall(b"PROXY TCP4 203.0.113.7 192.0.2.1 12345 443\r\n")
         with context.wrap_socket(sock) as tls:
-            host = env_vars["SERVER_HOSTNAME"]
+            host = compose_env["SERVER_HOSTNAME"]
             tls.sendall(f"GET /index.php?title=Main_Page HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n".encode())
             status_line = tls.recv(1024).split(b"\r\n", 1)[0]
 
     assert status_line == b"HTTP/1.1 200 OK"
 
 
-def test_nginx_sets_hsts_with_preload(nginx_client, env_vars):
+def test_nginx_sets_hsts_with_preload(nginx_client, compose_env):
     """The nginx service should send a preload-eligible HSTS header."""
-    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
     response.read()
 
@@ -63,18 +63,18 @@ def test_nginx_sets_hsts_with_preload(nginx_client, env_vars):
     )
 
 
-def test_nginx_sets_csp_subset(nginx_client, env_vars):
+def test_nginx_sets_csp_subset(nginx_client, compose_env):
     """The nginx service should send the non-breaking CSP subset."""
-    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
     response.read()
 
     assert "frame-ancestors 'self'" in response.headers["content-security-policy"]
 
 
-def test_nginx_omits_deprecated_xss_protection(nginx_client, env_vars):
+def test_nginx_omits_deprecated_xss_protection(nginx_client, compose_env):
     """The nginx service should not send the deprecated X-XSS-Protection header."""
-    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", "/index.php?title=Main_Page", headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
     response.read()
 

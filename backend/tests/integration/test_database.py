@@ -9,33 +9,33 @@ from pytest_xdocker.retry import retry
 from tarawiki.testing.psql import psql
 
 
-def run_psql(env_vars, database_service, sql, password):
+def run_psql(compose_env, database_service, sql, password):
     """Run `sql` with psql in the database container as DBUSER."""
     query = (
         psql
         .with_host(database_service.ip)
-        .with_username(env_vars["DBUSER"])
-        .with_dbname(env_vars["DBNAME"])
+        .with_username(compose_env["DBUSER"])
+        .with_dbname(compose_env["DBNAME"])
         .with_command(sql)
     )
     return docker.exec_(database_service.name).with_env("PGPASSWORD", password).with_command(*query).execute()
 
 
-def test_database_version(env_vars, database_service):
+def test_database_version(compose_env, database_service):
     """The database service should accept connections as DBUSER."""
-    result = retry(run_psql, env_vars, database_service, "SELECT VERSION();", env_vars["DBPASS"]).catching(
+    result = retry(run_psql, compose_env, database_service, "SELECT VERSION();", compose_env["DBPASS"]).catching(
         CalledProcessError
     )
     assert "PostgreSQL" in result
 
 
-def test_database_mediawiki_tables(env_vars, database_service, nginx_service):
+def test_database_mediawiki_tables(compose_env, database_service, nginx_service):
     """The mediawiki schema should exist after mediawiki-init installs it."""
-    result = run_psql(env_vars, database_service, "SELECT tablename FROM pg_tables;", env_vars["DBPASS"])
+    result = run_psql(compose_env, database_service, "SELECT tablename FROM pg_tables;", compose_env["DBPASS"])
     assert "page" in result.split()
 
 
-def test_database_rejects_bad_credentials(env_vars, database_service):
+def test_database_rejects_bad_credentials(compose_env, database_service):
     """The database service should reject connections with the wrong password."""
     with pytest.raises(CalledProcessError):
-        run_psql(env_vars, database_service, "SELECT 1;", "wrongpassword")
+        run_psql(compose_env, database_service, "SELECT 1;", "wrongpassword")
