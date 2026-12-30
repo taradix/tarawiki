@@ -45,9 +45,5 @@ To restore, stop MediaWiki, restore the database, the uploads and
 
     docker compose stop nginx mediawiki
     docker compose exec borgmatic borgmatic restore --archive latest
-    docker compose run --rm --no-deps \
-        --volume mediawiki-config:/backup/mediawiki-config \
-        --volume mediawiki-images:/backup/mediawiki-images \
-        --entrypoint borgmatic borgmatic \
-        extract --archive latest --path backup --destination /
+    docker compose exec borgmatic borgmatic extract --archive latest --path backup --destination /
     docker compose start mediawiki nginx
