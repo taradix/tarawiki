@@ -42,7 +42,7 @@ def test_borgmatic_restore_database(borgmatic_service, compose_env):
     borgmatic(borgmatic_service, "create")
     query(borgmatic_service, compose_env, "DELETE FROM borgmatic_test")
 
-    borgmatic(borgmatic_service, "restore", "--archive", "latest")
+    borgmatic(borgmatic_service, "restore", "--repository", "volume", "--archive", "latest")
 
     assert query(borgmatic_service, compose_env, "SELECT value FROM borgmatic_test").strip() == value
 
@@ -53,7 +53,7 @@ def test_borgmatic_restore_image(borgmatic_service):
     borgmatic(borgmatic_service, "create")
     shell(borgmatic_service, "rm /backup/mediawiki-images/restore-test.png")
 
-    borgmatic(borgmatic_service, "extract", "--archive", "latest", "--path", "backup", "--destination", "/")
+    borgmatic(borgmatic_service, "extract", "--repository", "volume", "--archive", "latest", "--path", "backup", "--destination", "/")
 
     assert shell(borgmatic_service, "cat /backup/mediawiki-images/restore-test.png") == "content\n"
 
@@ -64,7 +64,7 @@ def test_borgmatic_restore_local_settings(borgmatic_service):
     borgmatic(borgmatic_service, "create")
     shell(borgmatic_service, "rm /backup/mediawiki-config/LocalSettings.php")
 
-    borgmatic(borgmatic_service, "extract", "--archive", "latest", "--path", "backup", "--destination", "/")
+    borgmatic(borgmatic_service, "extract", "--repository", "volume", "--archive", "latest", "--path", "backup", "--destination", "/")
 
     assert shell(borgmatic_service, "cat /backup/mediawiki-config/LocalSettings.php") == local_settings
 
