@@ -38,16 +38,12 @@ every night at ``BORGMATIC_HOUR`` (01:00 by default) in ``TZ``, to the
 keeps archives for 7 days, 4 weeks and 6 months. They're encrypted with
 ``BORG_PASSPHRASE``, so keep a copy of it, and of ``.env``, somewhere safe.
 
-To restore, stop MediaWiki, restore the database, the uploads and
-``LocalSettings.php``, then start MediaWiki again:
+To restore from the volume, stop MediaWiki, restore the database, the uploads
+and ``LocalSettings.php``, then start MediaWiki again:
 
 .. code-block:: text
 
     docker compose stop nginx mediawiki
-    docker compose exec borgmatic borgmatic restore --archive latest
-    docker compose run --rm --no-deps \
-        --volume mediawiki-config:/backup/mediawiki-config \
-        --volume mediawiki-images:/backup/mediawiki-images \
-        --entrypoint borgmatic borgmatic \
-        extract --archive latest --path backup --destination /
+    docker compose exec borgmatic borgmatic restore --repository volume --archive latest
+    docker compose exec borgmatic borgmatic extract --repository volume --archive latest --path backup --destination /
     docker compose start mediawiki nginx

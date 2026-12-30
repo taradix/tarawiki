@@ -30,8 +30,8 @@ services:
         condition: service_healthy
     volumes:
       - ./borgmatic/config.yaml:/etc/borgmatic/config.yaml:ro
-      - mediawiki-config:/backup/mediawiki-config:ro
-      - mediawiki-images:/backup/mediawiki-images:ro
+      - mediawiki-config:/backup/mediawiki-config
+      - mediawiki-images:/backup/mediawiki-images
       - borgmatic-repository:/repository
       - borgmatic-borg-config:/root/.config/borg
       - borgmatic-borg-cache:/root/.cache/borg
