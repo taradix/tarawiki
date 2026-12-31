@@ -9,7 +9,7 @@ FROM mediawiki:1.47.2-fpm-alpine@sha256:a5a3f3c044ab95a8a73e98c6f8a6b35b3940b2c5
 LABEL org.opencontainers.image.source=https://github.com/taradix/tarawiki
 
 # The base image only ships the MySQL driver.
-RUN apk add --no-cache libpq \
+RUN apk upgrade --no-cache && apk add --no-cache libpq \
  && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS postgresql-dev \
  && docker-php-ext-install pgsql \
  && apk del .build-deps
